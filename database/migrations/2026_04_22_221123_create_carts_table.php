@@ -22,7 +22,7 @@ return new class extends Migration
             $table->timestamps();
 
             // Foreign keys — sesuaikan nama tabel dengan yang dipakai kelompok
-            $table->foreign('produkID')->references('produkID')->on('produks')->cascadeOnDelete();
+            // $table->foreign('produkID')->references('produkID')->on('produks')->cascadeOnDelete();
 
             // Satu customer hanya boleh punya satu baris per produk
             $table->unique(['customerID', 'produkID']);
