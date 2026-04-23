@@ -1,45 +1,40 @@
 <?php
 
-
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\Admin\ProdukController;  // <-- Tambahkan ini
 use Illuminate\Support\Facades\Route;
 
+// Redirect root ke login
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+// ==================== RUTE AUTENTIKASI ====================
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout'); // <-- Tambahkan logout
 
-    Route::middleware(['auth'])->group(function () {
+// ==================== RUTE YANG MEMERLUKAN LOGIN ====================
+Route::middleware(['auth'])->group(function () {
 
-    // Tampilkan halaman keranjang belanja
+    // Keranjang belanja (customer)
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-
-    // Tambah produk ke keranjang
     Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
-
-    // Update jumlah produk di keranjang
     Route::patch('/cart/{keranjang}', [CartController::class, 'update'])->name('cart.update');
-
-    // Hapus satu produk dari keranjang
     Route::delete('/cart/{keranjang}', [CartController::class, 'destroy'])->name('cart.destroy');
-
-    // Kosongkan seluruh keranjang
     Route::delete('/cart', [CartController::class, 'clear'])->name('cart.clear');
-
-    // Lanjut ke checkout (POST dari halaman cart ke OrderController)
     Route::post('/cart/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
 
-     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
- 
-    // Proses submit checkout → buat pesanan (POST /checkout)
+    // Checkout
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
- 
-    // Halaman sukses setelah order dibuat (GET /checkout/success/{pesanan})
     Route::get('/checkout/success/{pesanan}', [CheckoutController::class, 'success'])->name('checkout.success');
- });
 
-?>
+    // ==================== RUTE ADMIN (KELOLA PRODUK) ====================
+    // Group ini hanya bisa diakses oleh user dengan role 'admin'
+    Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {
+        Route::resource('produk', ProdukController::class);
+    });
+});

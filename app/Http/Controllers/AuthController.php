@@ -22,6 +22,11 @@ class AuthController extends Controller
         if (Auth::attempt($request->only('email', 'password'))) {
             $request->session()->regenerate();
 
+            // Cek role user
+            if (auth()->user()->role === 'admin') {
+                return redirect()->route('admin.produk.index');
+            }
+
             return redirect()->route('cart.index');
         }
 
